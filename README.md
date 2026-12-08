@@ -136,6 +136,7 @@ publish\PiSmtLite\PiSmtLite.exe
 
 Для переноса на другой ПК удобнее архив `publish/PiSmtLite-win-x64.zip` (~108 МБ):
 распакуйте его целиком, папка `PiSmtLite` содержит всё необходимое.
+Готовый архив также доступен в [Releases](https://github.com/maximowivan/pi-smt-lite/releases).
 
 Запускается без установленного .NET (нужен Windows 10/11 x64). При старте открывается
 **демо-режим** с 1000+ синтетических тегов; кнопка «Подключиться…» или `Ctrl+Shift+C`
