@@ -1,0 +1,209 @@
+<UserControl x:Class="PiSmtLite.App.Views.SecurityView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid Margin="22,16,22,12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0">
+            <StackPanel>
+                <TextBlock Text="Безопасность" Style="{StaticResource PageTitle}" />
+                <TextBlock Text="PI Identities, маппинги пользователей и правила доступа к базе"
+                           Style="{StaticResource MutedText}" Margin="0,4,0,0" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <TextBlock Text="{Binding BusyText}" Style="{StaticResource MutedText}" Foreground="{DynamicResource AccentBrush}"
+                           VerticalAlignment="Center" Margin="0,0,10,0"
+                           Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
+                <Button Style="{StaticResource SecondaryButton}" Content="Обновить" Command="{Binding RefreshCommand}" />
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="1" Background="{DynamicResource PanelAltBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1" CornerRadius="7" Padding="12,9" Margin="0,12,0,12">
+            <TextBlock Style="{StaticResource MutedText}" FontSize="11.5"
+                       Text="AF SDK 3.2 предоставляет идентичности, членство в группах и маппинги. Точечные ACL (права на отдельные PI Points) в публичном API отсутствуют — для них по-прежнему нужен AVEVA PI SMT. Изменения выполняются только в режиме «ЗАПИСЬ» (кнопка в заголовке), требуют прав администратора PI и записываются в аудит-лог." />
+        </Border>
+
+        <TabControl Grid.Row="2">
+            <!-- Identities -->
+            <TabItem Header="Идентичности">
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="320" />
+                    </Grid.ColumnDefinitions>
+
+                    <Grid Grid.Column="0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" MaxWidth="280" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid Grid.Column="0">
+                                <TextBox Text="{Binding IdentityFilter, UpdateSourceTrigger=PropertyChanged}" ToolTip="Фильтр идентичностей" />
+                                <TextBlock Text="Фильтр" IsHitTestVisible="False" Margin="10,0,0,0" VerticalAlignment="Center"
+                                           FontSize="12" Foreground="{DynamicResource TextDimBrush}"
+                                           Visibility="{Binding IdentityFilter, Converter={StaticResource EmptyStringToVisibility}, ConverterParameter=invert}" />
+                            </Grid>
+                            <TextBox Grid.Column="1" Width="150" Margin="8,0,0,0" Text="{Binding NewIdentityName, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="Имя новой идентичности" />
+                            <ComboBox Grid.Column="2" Width="110" Margin="6,0,0,0" ItemsSource="{Binding IdentityTypes}"
+                                      SelectedItem="{Binding SelectedNewIdentityType}" ToolTip="Тип" />
+                            <Button Grid.Column="3" Style="{StaticResource PrimaryButton}" Content="Создать" Margin="8,0,0,0"
+                                    Command="{Binding CreateIdentityCommand}" />
+                        </Grid>
+
+                        <Border Grid.Row="1" Style="{StaticResource Card}" ClipToBounds="True">
+                            <DataGrid ItemsSource="{Binding IdentityView}" SelectedItem="{Binding SelectedIdentity, Mode=TwoWay}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Имя" Binding="{Binding Name}" Width="190" />
+                                    <DataGridTextColumn Header="Тип" Binding="{Binding Type}" Width="100" />
+                                    <DataGridCheckBoxColumn Header="Вкл" Binding="{Binding Enabled, Mode=OneWay}" Width="52" />
+                                    <DataGridTextColumn Header="Участники" Binding="{Binding Members}" Width="*" />
+                                    <DataGridTextColumn Header="Описание" Binding="{Binding Description}" Width="190" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Border>
+
+                        <Grid Grid.Row="2" Margin="0,8,0,0">
+                            <TextBlock Text="{Binding StatusText}" Style="{StaticResource CaptionText}" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Style="{StaticResource SecondaryButton}" Content="Вкл/Выкл" Command="{Binding ToggleIdentityCommand}" Margin="0,0,8,0" />
+                                <Button Style="{StaticResource DangerButton}" Content="Удалить" Command="{Binding DeleteIdentityCommand}" />
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+
+                    <!-- Members panel -->
+                    <Border Grid.Column="1" Style="{StaticResource Card}" Margin="12,0,0,0" Padding="14,12">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <StackPanel Grid.Row="0">
+                                <TextBlock Text="УЧАСТНИКИ" Style="{StaticResource CaptionText}" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding IdentityTitle}" FontFamily="Cascadia Mono, Consolas" FontSize="13"
+                                           FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" Margin="0,4,0,0" />
+                                <TextBlock Text="{Binding IdentityEnabledText}" Style="{StaticResource CaptionText}" Margin="0,2,0,0" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,10,0,6"
+                                        Visibility="{Binding HasIdentity, Converter={StaticResource BoolToVisibility}}">
+                                <ComboBox Width="190" ItemsSource="{Binding AddableMembers}" SelectedItem="{Binding MemberToAdd}"
+                                          ToolTip="Кого добавить в группу" />
+                                <Button Style="{StaticResource SecondaryButton}" Content="+" Width="32" Margin="6,0,0,0"
+                                        Command="{Binding AddMemberCommand}" ToolTip="Добавить участника" />
+                            </StackPanel>
+
+                            <ListBox Grid.Row="2" ItemsSource="{Binding Members}" SelectedItem="{Binding SelectedMember, Mode=TwoWay}"
+                                     ItemContainerStyle="{StaticResource PlainListItem}" Margin="0,4,0,4">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}" FontFamily="Cascadia Mono, Consolas" FontSize="11.5" />
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+
+                            <Button Grid.Row="3" Style="{StaticResource GhostButton}" Content="Убрать из группы" HorizontalAlignment="Left"
+                                    Command="{Binding RemoveMemberCommand}" Margin="0,6,0,0" />
+                        </Grid>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- Mappings -->
+            <TabItem Header="Маппинги">
+                <Grid Margin="0,10,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" MaxWidth="260" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid Grid.Column="0">
+                            <TextBox Text="{Binding MappingFilter, UpdateSourceTrigger=PropertyChanged}" ToolTip="Фильтр маппингов" />
+                            <TextBlock Text="Фильтр" IsHitTestVisible="False" Margin="10,0,0,0" VerticalAlignment="Center"
+                                       FontSize="12" Foreground="{DynamicResource TextDimBrush}"
+                                       Visibility="{Binding MappingFilter, Converter={StaticResource EmptyStringToVisibility}, ConverterParameter=invert}" />
+                        </Grid>
+                        <TextBox Grid.Column="1" Width="120" Margin="8,0,0,0" Text="{Binding NewMappingName, UpdateSourceTrigger=PropertyChanged}" ToolTip="Имя маппинга" />
+                        <TextBox Grid.Column="2" Width="150" Margin="6,0,0,0" Text="{Binding NewMappingPrincipal, UpdateSourceTrigger=PropertyChanged}" ToolTip="Principal, например PLANT\\Operators" />
+                        <TextBox Grid.Column="3" Width="120" Margin="6,0,0,0" Text="{Binding NewMappingIdentity, UpdateSourceTrigger=PropertyChanged}" ToolTip="PI Identity" />
+                        <ComboBox Grid.Column="4" Width="120" Margin="6,0,0,0" ItemsSource="{Binding MappingTypes}"
+                                  SelectedItem="{Binding SelectedMappingType}" ToolTip="Тип маппинга" />
+                        <Button Grid.Column="5" Style="{StaticResource PrimaryButton}" Content="Создать" Margin="8,0,0,0"
+                                Command="{Binding CreateMappingCommand}" />
+                    </Grid>
+
+                    <Border Grid.Row="1" Style="{StaticResource Card}" ClipToBounds="True">
+                        <DataGrid ItemsSource="{Binding MappingView}" SelectedItem="{Binding SelectedMapping, Mode=TwoWay}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Имя" Binding="{Binding Name}" Width="170" />
+                                <DataGridTextColumn Header="Principal" Binding="{Binding Principal}" Width="*" />
+                                <DataGridTextColumn Header="PI Identity" Binding="{Binding Identity}" Width="160" />
+                                <DataGridTextColumn Header="Тип" Binding="{Binding Type}" Width="120" />
+                                <DataGridCheckBoxColumn Header="Вкл" Binding="{Binding Enabled, Mode=OneWay}" Width="52" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+
+                    <Grid Grid.Row="2" Margin="0,8,0,0">
+                        <TextBlock Text="{Binding StatusText}" Style="{StaticResource CaptionText}" VerticalAlignment="Center" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Style="{StaticResource SecondaryButton}" Content="Вкл/Выкл" Command="{Binding ToggleMappingCommand}" Margin="0,0,8,0" />
+                            <Button Style="{StaticResource DangerButton}" Content="Удалить" Command="{Binding DeleteMappingCommand}" />
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <!-- Database security -->
+            <TabItem Header="Database security">
+                <Grid Margin="0,10,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Style="{StaticResource MutedText}" Margin="0,0,0,8"
+                               Text="Строки прав доступа PI Database Security. Редактирование в этой версии не поддерживается — только просмотр и экспорт." />
+                    <Border Grid.Row="1" Style="{StaticResource Card}" ClipToBounds="True">
+                        <DataGrid ItemsSource="{Binding DatabaseSecurity}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Объект" Binding="{Binding Name}" Width="220" />
+                                <DataGridTextColumn Header="Строка прав" Binding="{Binding SecurityString}" Width="*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

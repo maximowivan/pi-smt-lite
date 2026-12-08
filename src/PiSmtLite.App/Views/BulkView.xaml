@@ -1,0 +1,293 @@
+<UserControl x:Class="PiSmtLite.App.Views.BulkView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid Margin="22,16,22,12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="Массовые операции" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="Пакетное изменение атрибутов, шаблонов и создание PI Points"
+                       Style="{StaticResource MutedText}" Margin="0,4,0,0" />
+        </StackPanel>
+
+        <TabControl Grid.Row="1" Margin="0,14,0,0">
+            <!-- Bulk edit -->
+            <TabItem Header="Массовое изменение">
+                <Grid Margin="0,10,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" MaxWidth="420" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid Grid.Column="0">
+                            <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" KeyDown="Search_KeyDown" ToolTip="Поиск тегов для пакетного изменения" />
+                            <TextBlock Text="Поиск тегов, например FI:*" IsHitTestVisible="False" Margin="10,0,0,0" VerticalAlignment="Center"
+                                       FontSize="12" Foreground="{DynamicResource TextDimBrush}"
+                                       Visibility="{Binding SearchText, Converter={StaticResource EmptyStringToVisibility}, ConverterParameter=invert}" />
+                        </Grid>
+                        <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Content="Найти" Margin="8,0,0,0" Command="{Binding SearchCommand}" />
+                        <Button Grid.Column="2" Style="{StaticResource GhostButton}" Content="Выбрать все" Command="{Binding SelectAllCommand}" Margin="4,0,0,0" />
+                        <Button Grid.Column="3" Style="{StaticResource GhostButton}" Content="Снять" Command="{Binding ClearSelectionCommand}" Margin="4,0,0,0" />
+                        <TextBlock Grid.Column="4" Text="{Binding ResultSummary}" Style="{StaticResource MutedText}" VerticalAlignment="Center"
+                                   HorizontalAlignment="Right" />
+                    </Grid>
+
+                    <Grid Grid.Row="1" Margin="0,0,0,8">
+                        <TextBlock Text="{Binding SelectionText}" Style="{StaticResource MutedText}" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding BusyText}" Style="{StaticResource MutedText}" Foreground="{DynamicResource AccentBrush}"
+                                   HorizontalAlignment="Right" VerticalAlignment="Center"
+                                   Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
+                    </Grid>
+
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="440" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Style="{StaticResource Card}" ClipToBounds="True">
+                            <DataGrid ItemsSource="{Binding Candidates}" IsReadOnly="False">
+                                <DataGrid.Columns>
+                                    <DataGridTemplateColumn Header="" Width="36">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="Имя" Binding="{Binding Name}" Width="200" IsReadOnly="True">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="FontFamily" Value="Cascadia Mono, Consolas" />
+                                                <Setter Property="FontSize" Value="11.5" />
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="Тип" Binding="{Binding PointType}" Width="80" IsReadOnly="True" />
+                                    <DataGridTextColumn Header="Описание" Binding="{Binding Descriptor}" Width="*" IsReadOnly="True" />
+                                    <DataGridTextColumn Header="Ед." Binding="{Binding EngUnits}" Width="60" IsReadOnly="True" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Border>
+
+                        <Border Grid.Column="1" Style="{StaticResource Card}" Margin="12,0,0,0">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <Border Grid.Row="0" Padding="14,10" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
+                                    <StackPanel>
+                                        <TextBlock Text="Изменения" Style="{StaticResource SectionTitle}" />
+                                        <TextBlock Text="{Binding ChangePlanText}" Style="{StaticResource CaptionText}" Margin="0,3,0,0" />
+                                        <CheckBox Content="Резервная копия атрибутов перед изменением"
+                                                  IsChecked="{Binding BackupBeforeChange}" IsEnabled="{Binding IsWriteEnabled}"
+                                                  FontSize="11" Margin="0,8,0,0" ToolTip="Перед применением атрибуты всех выбранных тегов сохраняются в CSV (%LOCALAPPDATA%\PiSmtLite\backups)" />
+                                    </StackPanel>
+                                </Border>
+
+                                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="10,6,4,0">
+                                    <ItemsControl ItemsSource="{Binding Changes}" Margin="0,0,8,8">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,2">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="26" />
+                                                        <ColumnDefinition Width="130" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <CheckBox Grid.Column="0" IsChecked="{Binding Enabled}" VerticalAlignment="Center"
+                                                              ToolTip="{Binding Hint}" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding Label}" FontSize="11.5"
+                                                               Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"
+                                                               TextTrimming="CharacterEllipsis" Margin="0,0,6,0" />
+                                                    <Grid Grid.Column="2">
+                                                        <TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" FontSize="11.5" Padding="6,3"
+                                                                 Visibility="{Binding IsBoolean, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
+                                                        <CheckBox IsChecked="{Binding BoolValue}" VerticalAlignment="Center"
+                                                                  Visibility="{Binding IsBoolean, Converter={StaticResource BoolToVisibility}}" />
+                                                    </Grid>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+
+                                <Border Grid.Row="2" Padding="14,10" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0">
+                                    <StackPanel>
+                                        <ProgressBar Value="{Binding ProgressValue, Mode=OneWay}" Margin="0,0,0,6"
+                                                     Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
+                                        <TextBlock Text="{Binding ProgressText}" Style="{StaticResource CaptionText}" Margin="0,0,0,6"
+                                                   Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
+                                        <TextBlock Text="Только чтение: применить изменения нельзя" FontSize="11"
+                                                   Foreground="{DynamicResource DangerBrush}" Margin="0,0,0,6"
+                                                   Visibility="{Binding IsWriteEnabled, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
+                                        <Grid>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                                                <Button Style="{StaticResource PrimaryButton}" Content="Применить" Command="{Binding ApplyCommand}" />
+                                                <Button Style="{StaticResource GhostButton}" Content="Отмена" Command="{Binding CancelCommand}" Margin="6,0,0,0"
+                                                        Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding LastResult}" Style="{StaticResource MutedText}" VerticalAlignment="Center"
+                                                       HorizontalAlignment="Right" MaxWidth="240" TextTrimming="CharacterEllipsis" />
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <!-- Create -->
+            <TabItem Header="Создание точек">
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Style="{StaticResource Card}" Padding="14,12" Margin="0,0,6,0">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <TextBlock Text="Генератор имён" Style="{StaticResource SectionTitle}" />
+                                <TextBlock Style="{StaticResource MutedText}" Margin="0,3,0,10"
+                                           Text="Соберите список имён шаблоном или вставьте готовые (по одному в строке, до 500)." />
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Префикс" Style="{StaticResource FieldLabel}" />
+                                        <TextBox Text="{Binding Prefix, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="8,0,0,0" Width="84">
+                                        <TextBlock Text="С №" Style="{StaticResource FieldLabel}" />
+                                        <TextBox Text="{Binding StartNumber, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Margin="8,0,0,0" Width="84">
+                                        <TextBlock Text="По №" Style="{StaticResource FieldLabel}" />
+                                        <TextBox Text="{Binding EndNumber, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="3" Margin="8,0,0,0" Width="70">
+                                        <TextBlock Text="Цифр" Style="{StaticResource FieldLabel}" />
+                                        <TextBox Text="{Binding Digits, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,8,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Суффикс" Style="{StaticResource FieldLabel}" />
+                                        <TextBox Text="{Binding Suffix, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="Сгенерировать" Margin="8,17,0,0"
+                                            Command="{Binding GenerateNamesCommand}" />
+                                </Grid>
+
+                                <Grid Margin="0,12,0,4">
+                                    <TextBlock Text="Имена" Style="{StaticResource FieldLabel}" />
+                                    <TextBlock Text="{Binding NamesCount}" Style="{StaticResource CaptionText}" HorizontalAlignment="Right" />
+                                </Grid>
+                                <TextBox Text="{Binding NamesText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True"
+                                         Height="220" VerticalScrollBarVisibility="Auto" FontFamily="Cascadia Mono, Consolas" FontSize="11.5"
+                                         TextWrapping="NoWrap" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+
+                    <Border Grid.Column="1" Style="{StaticResource Card}" Padding="14,12" Margin="6,0,0,0">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <StackPanel Grid.Row="0">
+                                <TextBlock Text="Атрибуты новых точек" Style="{StaticResource SectionTitle}" />
+                                <TextBlock Style="{StaticResource MutedText}" Margin="0,3,0,10"
+                                           Text="Шаблон копирует атрибуты существующего тега, затем применяются значения ниже." />
+
+                                <TextBlock Text="Шаблон (имя тега, необязательно)" Style="{StaticResource FieldLabel}" />
+                                <TextBox Text="{Binding SourceTemplate, UpdateSourceTrigger=PropertyChanged}" ToolTip="Например SINUSOID" />
+
+                                <Grid Margin="0,10,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="140" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Тип точки" Style="{StaticResource FieldLabel}" />
+                                        <ComboBox ItemsSource="{Binding PointTypes}" SelectedItem="{Binding SelectedPointType}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                        <TextBlock Text="Единицы" Style="{StaticResource FieldLabel}" />
+                                        <TextBox Text="{Binding NewEngUnits, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Text="Описание" Style="{StaticResource FieldLabel}" Margin="0,10,0,4" />
+                                <TextBox Text="{Binding NewDescriptor, UpdateSourceTrigger=PropertyChanged}" />
+
+                                <Grid Margin="0,10,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="120" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Span" Style="{StaticResource FieldLabel}" />
+                                        <TextBox Text="{Binding NewSpan, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                    <CheckBox Grid.Column="1" Content="Сжатие включено" IsChecked="{Binding NewCompressing}"
+                                              Margin="12,18,0,0" VerticalAlignment="Center" />
+                                </Grid>
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="2">
+                                <ProgressBar Value="{Binding ProgressValue, Mode=OneWay}" Margin="0,10,0,6"
+                                             Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
+                                <TextBlock Text="{Binding ProgressText}" Style="{StaticResource CaptionText}"
+                                           Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
+                                <TextBlock Text="Только чтение: создание точек заблокировано" FontSize="11"
+                                           Foreground="{DynamicResource DangerBrush}" Margin="0,6,0,0"
+                                           Visibility="{Binding IsWriteEnabled, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
+                                <Button Style="{StaticResource PrimaryButton}" Content="Создать точки" Margin="0,10,0,0"
+                                        Command="{Binding CreatePointsCommand}" HorizontalAlignment="Stretch" />
+                                <TextBlock Text="{Binding LastResult}" Style="{StaticResource MutedText}" Margin="0,8,0,0" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <!-- Log overlay kept at the bottom of edit tab is replaced by compact log list -->
+        <Border Grid.Row="1" Visibility="Collapsed">
+            <ListBox ItemsSource="{Binding LogLines}" />
+        </Border>
+    </Grid>
+</UserControl>

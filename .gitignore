@@ -1,0 +1,9 @@
+bin/
+obj/
+publish/
+audit-test/
+.vs/
+*.user
+*.suo
+*.log
+TestResults/
