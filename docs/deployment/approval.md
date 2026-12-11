@@ -8,8 +8,8 @@ PI SMT Lite — неофициальная утилита для просмот�
 (аналог части PI SMT). WPF-приложение на .NET 8, работает через официальный PI AF SDK.
 
 - Исходники: https://github.com/maximowivan/pi-smt-lite
-- Релиз: https://github.com/maximowivan/pi-smt-lite/releases/tag/v1.0.0-alpha
-- Версия: 1.0.0-alpha (pre-release), тег `v1.0.0-alpha`
+- Релиз: https://github.com/maximowivan/pi-smt-lite/releases/tag/v1.0.1-alpha
+- Версия: 1.0.1-alpha (pre-release), тег `v1.0.1-alpha`
 - Лицензия: не задана (исходники открыты, добавьте лицензию при необходимости)
 
 ## Артефакт
@@ -17,8 +17,8 @@ PI SMT Lite — неофициальная утилита для просмот�
 | Параметр | Значение |
 |---|---|
 | Файл | `PiSmtLite-win-x64.zip` |
-| Размер | 112 944 626 байт (~108 МБ) |
-| SHA256 | `abd870bf2d9c23d4cdfbe907a58fd6c905d2ac519daa247e4e1216f0cdeac057` |
+| Размер | 112 982 391 байт (~108 МБ) |
+| SHA256 | `399a6195c1855246483914e5a5d9e7374995909823a6cb7f888960e5dc36e0f6` |
 | Внутри | папка `PiSmtLite`, 638 файлов: `PiSmtLite.exe`, runtime .NET 8, PI AF SDK, нативные DLL |
 | Манифест | `PiSmtLite-win-x64.manifest.sha256` — SHA256 каждого из 638 файлов |
 | Установка | не требуется, администратор не нужен |
