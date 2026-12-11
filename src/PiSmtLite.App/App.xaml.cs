@@ -40,6 +40,10 @@ public partial class App : Application
 
         DispatcherUnhandledException += OnDispatcherUnhandledException;
 
+        // Must run before any AF SDK call: legacy PI SDK installs break AF SDK 3.2.1 on .NET 8
+        // when %ProgramData%\OSIsoft\AF is missing.
+        AfSdkCompatibility.Prepare();
+
         var dialogs = new DialogService();
         var viewModel = new MainViewModel(dialogs);
         var window = new MainWindow

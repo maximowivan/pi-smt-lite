@@ -77,6 +77,22 @@
   `PreferPrimary`), но не на живом коллективе — на стенде нужна проверка primary/secondary
   и записи значений.
 
+## Если ошибка `Method not found: DirectoryInfo.GetAccessControl`
+
+Такое бывает на ПК с legacy **PI SDK 1.4.7 / 2018**: AF SDK 3.2.1 на .NET 8 при создании
+`C:\ProgramData\OSIsoft\AF` вызывает .NET Framework-метод, которого нет в .NET 8.
+
+В 1.0.1 приложение при старте само пытается создать этот каталог и предзагружает
+`System.IO.FileSystem.AccessControl.dll`; ошибка должна уйти. Если осталась — создайте каталог
+от администратора и повторите:
+
+```powershell
+New-Item -ItemType Directory -Force "C:\ProgramData\OSIsoft\AF"
+```
+
+Полный стек ошибки пишется в `%LOCALAPPDATA%\PiSmtLite\af-sdk-error.log`
+(или в `logs\af-sdk-error.log` рядом с exe, если профиль недоступен).
+
 ## Безопасность: как не сломать систему
 
 - **LIVE-сервер всегда открывается в режиме «ЧТЕНИЕ»**: сохранение атрибутов, запись значений,

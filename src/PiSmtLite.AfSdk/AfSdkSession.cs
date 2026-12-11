@@ -56,8 +56,14 @@ public sealed class AfSdkSession : IPiSession
             }
             catch (Exception ex)
             {
+                AfSdkErrorLog.Write("PIServers.Discover", ex);
+                var hint = ex.ToString().Contains("GetAccessControl", StringComparison.OrdinalIgnoreCase)
+                    ? "\n\nПохоже на конфликт AF SDK 3.2.1 с legacy PI SDK: создайте каталог " +
+                      "C:\\ProgramData\\OSIsoft\\AF (нужны права администратора) и повторите."
+                    : "";
                 throw new InvalidOperationException(
-                    "Не удалось получить список PI Data Archive. Проверьте, что AF SDK/PI SDK установлен и сервер доступен в сети. " + ex.Message, ex);
+                    "Не удалось получить список PI Data Archive. Проверьте, что AF SDK/PI SDK установлен и сервер доступен в сети. " +
+                    ex.Message + hint + "\n\nЛог: " + AfSdkErrorLog.FilePath, ex);
             }
         }, cancellationToken);
     }
@@ -118,8 +124,13 @@ public sealed class AfSdkSession : IPiSession
             catch (Exception ex)
             {
                 _server = null;
+                AfSdkErrorLog.Write("PIServer.Connect", ex);
+                var hint = ex.ToString().Contains("GetAccessControl", StringComparison.OrdinalIgnoreCase)
+                    ? "\n\nПохоже на конфликт AF SDK 3.2.1 с legacy PI SDK: создайте каталог " +
+                      "C:\\ProgramData\\OSIsoft\\AF (нужны права администратора) и повторите."
+                    : "";
                 throw new InvalidOperationException(
-                    $"Не удалось подключиться к «{_serverName}»: {Unwrap(ex)}", ex);
+                    $"Не удалось подключиться к «{_serverName}»: {Unwrap(ex)}" + hint + "\n\nЛог: " + AfSdkErrorLog.FilePath, ex);
             }
         }, cancellationToken).ConfigureAwait(false);
     }
